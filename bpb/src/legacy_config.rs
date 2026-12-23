@@ -1,4 +1,4 @@
-use failure::Error;
+use anyhow::{bail, Error};
 use std::io::Read;
 
 use crate::config::Config;

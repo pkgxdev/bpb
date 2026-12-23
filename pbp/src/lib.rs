@@ -12,8 +12,6 @@
 #![allow(clippy::bad_bit_mask)]
 
 #[macro_use]
-extern crate failure;
-#[macro_use]
 extern crate bitflags;
 
 #[cfg(feature = "dalek")]
@@ -52,25 +50,25 @@ bitflags! {
 }
 
 /// An error returned while attempting to parse a PGP signature or public key.
-#[derive(Fail, Debug)]
+#[derive(thiserror::Error, Debug)]
 pub enum PgpError {
     /// Invalid ASCII armor format
-    #[fail(display = "Invalid ASCII armor format")]
+    #[error("Invalid ASCII armor format")]
     InvalidAsciiArmor,
     /// Packet header incorrectly formatted
-    #[fail(display = "Packet header incorrectly formatted")]
+    #[error("Packet header incorrectly formatted")]
     InvalidPacketHeader,
     /// Unsupported packet length format
-    #[fail(display = "Unsupported packet length format")]
+    #[error("Unsupported packet length format")]
     UnsupportedPacketLength,
     /// Unsupported form of signature packet
-    #[fail(display = "Unsupported form of signature packet")]
+    #[error("Unsupported form of signature packet")]
     UnsupportedSignaturePacket,
     /// First hashed subpacket of signature must be the key fingerprint
-    #[fail(display = "First hashed subpacket of signature must be the key fingerprint")]
+    #[error("First hashed subpacket of signature must be the key fingerprint")]
     MissingFingerprintSubpacket,
     /// Unsupported form of public key packet
-    #[fail(display = "Unsupported form of public key packet")]
+    #[error("Unsupported form of public key packet")]
     UnsupportedPublicKeyPacket,
 }
 

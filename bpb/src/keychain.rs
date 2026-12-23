@@ -1,4 +1,4 @@
-use failure::Error;
+use anyhow::Error;
 use std::ffi::{c_void, CString};
 use std::ptr;
 
@@ -80,7 +80,7 @@ pub fn add_keychain_item(service: &str, account: &str, secret: &str) -> Result<(
         if status == ERR_SUCCESS {
             Ok(())
         } else {
-            Err(failure::err_msg(format!(
+            Err(anyhow::Error::msg(format!(
                 "SecItemAdd failed with status: {status}"
             )))
         }
@@ -153,7 +153,7 @@ pub fn get_keychain_item(service: &str, account: &str) -> Result<String, Error> 
 
             Ok(secret)
         } else {
-            Err(failure::err_msg(format!(
+            Err(anyhow::Error::msg(format!(
                 "SecItemCopyMatching failed with status: {status}"
             )))
         }
