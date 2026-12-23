@@ -1,6 +1,6 @@
 use std::io::{Read, Write};
 
-use failure::Error;
+use anyhow::Error;
 use lazy_static::lazy_static;
 
 lazy_static! {

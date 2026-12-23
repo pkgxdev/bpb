@@ -1,7 +1,7 @@
 use std::time::SystemTime;
 
+use anyhow::Error;
 use ed25519_dalek::{self as ed25519};
-use failure::Error;
 
 use crate::config::Config;
 

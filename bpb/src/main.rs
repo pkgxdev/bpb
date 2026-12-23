@@ -1,6 +1,4 @@
 #[macro_use]
-extern crate failure;
-#[macro_use]
 extern crate serde_derive;
 
 mod config;
@@ -9,8 +7,8 @@ mod keychain;
 mod legacy_config;
 mod tests;
 
+use anyhow::{bail, Error};
 use ed25519_dalek as ed25519;
-use failure::Error;
 use keychain::{add_keychain_item, get_keychain_item};
 use rand::RngCore;
 use std::time::SystemTime;
