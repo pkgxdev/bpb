@@ -46,12 +46,11 @@ pub fn remove_ascii_armor(
 
     // Confirm checksum
     let cksum_line = &lines[lines.len() - 2];
-    if !cksum_line.starts_with("=") || !cksum_line.len() > 1 {
+    if !cksum_line.starts_with('=') {
         return Err(InvalidAsciiArmor);
     }
-    let mut cksum = [0; 4];
-    base64::decode_config_slice(&cksum_line[1..], base64::STANDARD, &mut cksum[..])?;
-    if BigEndian::read_u32(&cksum[..]) != checksum_crc24(&data) {
+    // the CRC is 24 bits: the low three bytes of the u32
+    if base64::decode(&cksum_line[1..])?[..] != checksum_crc24(&data).to_be_bytes()[1..] {
         return Err(InvalidAsciiArmor);
     }
 

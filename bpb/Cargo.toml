@@ -9,7 +9,7 @@ authors = ["Without Boats <boats@mozilla.com>", "Jacob Heider <jacob@pkgx.dev>"]
 
 [dependencies]
 toml = "0.4.6"
-rand = { version = "0.8.5", features = ["std"] }
+rand = { version = "0.8.6", features = ["std"] }
 sha2 = "0.7.1"
 serde_derive = "1.0.215"
 serde = "1.0.215"
