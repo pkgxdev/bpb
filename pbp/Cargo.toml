@@ -24,6 +24,19 @@ optional = true
 [features]
 dalek = ["ed25519-dalek"]
 
+# these examples need the dalek conversions
+[[example]]
+name = "print"
+required-features = ["dalek"]
+
+[[example]]
+name = "round_trip"
+required-features = ["dalek"]
+
+[[example]]
+name = "verify_sig"
+required-features = ["dalek"]
+
 [dev-dependencies]
 rand = "0.7.3"
 sha2 = "0.7.1"

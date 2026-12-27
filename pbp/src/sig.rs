@@ -173,7 +173,7 @@ impl PgpSig {
     /// Get the fingerprint of the public key which made this signature.
     pub fn fingerprint(&self) -> Fingerprint {
         let mut fingerprint = [0; 20];
-        fingerprint.clone_from_slice(&self.data[10..30]);
+        fingerprint.clone_from_slice(&self.data[12..32]);
         fingerprint
     }
 
