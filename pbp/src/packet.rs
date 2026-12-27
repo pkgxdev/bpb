@@ -51,10 +51,12 @@ pub(crate) fn write_single_subpacket<F: Fn(&mut Vec<u8>)>(packet: &mut Vec<u8>, 
 }
 
 pub(crate) fn write_mpi(data: &mut Vec<u8>, mpi: &[u8]) {
+    // RFC 4880 3.2: no leading zero bytes, the bit count covers what is left
+    let start = mpi.iter().position(|&b| b != 0).unwrap_or(mpi.len());
+    let mpi = &mpi[start..];
     assert!(mpi.len() < (u16::MAX / 8) as usize);
-    assert!(!mpi.is_empty());
-    let len = bigendian_u16((mpi.len() * 8 - (mpi[0].leading_zeros() as usize)) as u16);
-    data.extend(&len);
+    let bits = mpi.len() * 8 - mpi.first().map_or(0, |b| b.leading_zeros() as usize);
+    data.extend(&bigendian_u16(bits as u16));
     data.extend(mpi);
 }
 

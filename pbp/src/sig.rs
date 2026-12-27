@@ -162,12 +162,8 @@ impl PgpSig {
 
     /// Get the actual ed25519 signature contained.
     pub fn signature(&self) -> Signature {
-        let init = self.data.len() - 68;
-        let sig_data = &self.data[init..];
-        let mut sig = [0; 64];
-        sig[00..32].clone_from_slice(&sig_data[2..34]);
-        sig[32..64].clone_from_slice(&sig_data[36..68]);
-        sig
+        let len = BigEndian::read_u16(&self.data[1..3]) as usize;
+        read_signature(&self.data[3..][..len]).expect("checked when constructed")
     }
 
     /// Get the fingerprint of the public key which made this signature.
@@ -352,12 +348,33 @@ fn has_correct_structure(packet: &[u8]) -> Result<(), PgpError> {
         return Err(PgpError::UnsupportedSignaturePacket);
     }
 
-    let unhashed_len = BigEndian::read_u16(&packet[(hashed_len + 6)..][..2]) as usize;
-    if packet.len() != unhashed_len + hashed_len + 78 {
-        return Err(PgpError::UnsupportedSignaturePacket);
+    read_signature(packet)
+        .map(drop)
+        .ok_or(PgpError::UnsupportedSignaturePacket)
+}
+
+/// R and S from the two MPIs that end a signature packet, padded to 32 bytes
+/// each. The packet must hold at least its hashed subpackets.
+fn read_signature(packet: &[u8]) -> Option<Signature> {
+    let hashed_len = BigEndian::read_u16(packet.get(4..6)?) as usize;
+    let unhashed_len = BigEndian::read_u16(packet.get(hashed_len + 6..hashed_len + 8)?) as usize;
+    // skip the subpackets and the two bytes of the hash
+    let mut mpis = packet.get(hashed_len + unhashed_len + 10..)?;
+
+    let mut signature = [0; 64];
+    for half in signature.chunks_mut(32) {
+        let len = (BigEndian::read_u16(mpis.get(..2)?) as usize).div_ceil(8);
+        let value = mpis.get(2..2 + len)?;
+        half.get_mut(32usize.checked_sub(len)?..)?
+            .copy_from_slice(value);
+        mpis = &mpis[2 + len..];
     }
 
-    Ok(())
+    if mpis.is_empty() {
+        Some(signature)
+    } else {
+        None
+    }
 }
 
 fn has_correct_hashed_subpackets(packet: &[u8]) -> Result<(), PgpError> {
